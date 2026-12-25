@@ -1,0 +1,41 @@
+name: Build HMPS VST3 Plugin (Windows & macOS)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure CMake (Visual Studio)
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build VST3 & Standalone
+        run: cmake --build build --config Release --target HMPS_Processor_VST3
+
+      - name: Upload Windows VST3 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HMPS-VST3-Windows
+          path: build/HMPS_Processor_artefacts/Release/VST3/HMPS Harmonic Processor.vst3
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure CMake (Xcode / Universal)
+        run: cmake -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"
+
+      - name: Build VST3
+        run: cmake --build build --config Release --target HMPS_Processor_VST3
+
+      - name: Upload macOS VST3 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HMPS-VST3-macOS
+          path: build/HMPS_Processor_artefacts/Release/VST3/HMPS Harmonic Processor.vst3
