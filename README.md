@@ -1,29 +1,33 @@
-# HMPS — AD/DA Converter & Harmonic Processor (VST3 for FL Studio)
+# HMPS VST3
 
-Native C++ / JUCE 8 VST3 port of the HMPS web app, configured to compile automatically via **GitHub Actions** into ready-to-load `.vst3` binaries for Windows and macOS.
+## Build on GitHub
+1. Create a new repository and upload everything in this folder, including `.github/workflows/build.yml`.
+   Web upload can skip hidden folders: if so, use Add file > Create new file, name it
+   `.github/workflows/build.yml` and paste the contents.
+2. Open the **Actions** tab and wait for "Build VST3".
+3. Download `HMPS-VST3-Windows.zip` from **Releases** (default branch) or from the run's Artifacts.
 
-## Included Parameters (100% Ported & Automatable in FL Studio)
-1. **Power** (`power`) — Master unit power / mute
-2. **DSP Enable** (`dspOn`) — A/B bypass for harmonic processing
-3. **Input Format** (`inputFormat`) — `OPTICAL` / `AES` / `S/PDIF`
-4. **Sample Rate Mode** (`sampleRateMode`) — `WC`, `44.1K`, `48K`, `88.2K`, `96K`, `176.4K`, `192K`
-5. **Process Mode** (`processMode`) — 12-position `24-BIT` / `20-BIT` / `16-BIT` × `DIGITAL` / `A/D` / `D/A` / `ANA`
-6. **Input Gain** (`inputGain`) — `-24.0 dB` to `+12.0 dB`
-7. **Triode** (`triode`) — `0.0` to `10.0` (asymmetric even-order harmonics)
-8. **Pentode** (`pentode`) — `0.0` to `10.0` (tanh odd-order harmonics)
-9. **Tape** (`tape`) — `0.0` to `10.0` (atan magnetic saturation)
-10. **Linear Phase FIR** (`linPhase`) — 127-tap Blackman-windowed-sinc Linear Phase FIR convolver
-11. **SSL Low Cut Enable** (`lowCutOn`) — 18 dB/oct Butterworth High-Pass Filter toggle
-12. **SSL Low Cut Frequency** (`lowCutFreq`) — `16 Hz` to `350 Hz`
-13. **dBFS Calibration** (`dbfsCal`) — `-14 dBFS`, `-16 dBFS`, `-18 dBFS` meter reference
-14. **Clip Guard** (`clipGuard`) — `-0.3 dBFS` brickwall soft limiter
+## Install in FL Studio (Windows)
+1. Unzip and copy the `HMPS.vst3` folder to `C:\Program Files\Common Files\VST3\`.
+2. Options > Manage plugins > Find installed plugins.
+3. Add HMPS to a mixer insert.
 
-## How to Compile with GitHub Actions (No Local Compiler Needed)
-1. Extract this ZIP and create a new repository on GitHub.
-2. Push all files (including the hidden `.github/workflows/build-vst3.yml` folder) to `main`.
-3. Open the **Actions** tab on GitHub — the workflow starts automatically and builds both Windows and macOS `.vst3` bundles using JUCE 8.0.4.
-4. When the run finishes, scroll to **Artifacts** and download `HMPS-VST3-Windows` (or `HMPS-VST3-macOS`).
-5. Copy `HMPS Harmonic Processor.vst3` into your FL Studio VST3 folder:
-   - **Windows:** `C:\Program Files\Common Files\VST3\`
-   - **macOS:** `/Library/Audio/Plug-Ins/VST3/`
-6. In FL Studio: **Options → Manage plugins → Find installed plugins**.
+## Parameters
+Power, Input Format, DSP (A/B), Linear Phase, Low Cut, Low Cut Freq, dBFS Calibration,
+Clip Guard, Input Gain, Sample Rate, Triode, Pentode, Tape, Process, Test Source.
+
+## Differences from the web app
+- Input Format, Sample Rate and Process change labels/indicators only, as in the web app.
+  The DAW sets the real sample rate.
+- Low cut is a true 18 dB/oct filter (the web code cascaded three 2nd-order filters).
+- Clip Guard is a peak limiter written for the plugin, not the browser compressor.
+- File loading and WAV export are done by FL Studio itself (File > Export).
+- Power off mutes the output, as in the web app.
+- Third-party company names and signature from the faceplate are not included.
+
+## Licence
+Built with JUCE (AGPLv3 or commercial licence). Check the terms before distributing.
+
+## Interface (1.1)
+Slim sage metal rack. Drag the bottom-right corner to resize. Click the nameplate to open the
+graphs and rear panel. RESET clears the OVER lamps; double-click it for a factory reset.
