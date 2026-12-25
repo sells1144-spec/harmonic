@@ -1,5 +1,7 @@
 #include "../Source/Dsp.h"
 #include <cassert>
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 int main()
 {
