@@ -1,0 +1,44 @@
+name: Build VST3
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Test DSP
+        shell: cmd
+        run: |
+          cmake -S tests -B build-test -A x64
+          cmake --build build-test --config Debug
+          build-test\Debug\dsp_test.exe
+
+      - name: Configure
+        run: cmake -S . -B build -A x64
+
+      - name: Build
+        run: cmake --build build --config Release --target HMPS_VST3 --parallel
+
+      - name: Package
+        run: Compress-Archive -Path build/HMPS_artefacts/Release/VST3/HMPS.vst3 -DestinationPath HMPS-VST3-Windows.zip
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: HMPS-VST3-Windows
+          path: HMPS-VST3-Windows.zip
+
+      - name: Publish download link
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="build-${{ github.run_number }}"
+          gh release create "$tag" HMPS-VST3-Windows.zip --title "HMPS $tag" --notes "Windows 64-bit VST3" --target "$GITHUB_SHA"
